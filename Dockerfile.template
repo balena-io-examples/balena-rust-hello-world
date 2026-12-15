@@ -1,34 +1,35 @@
-# Rust as the base image
-FROM rust:1.86-slim as builder
+# see more about dockerfile templates here: https://www.balena.io/docs/learn/develop/dockerfile/#dockerfile-templates
+# The image being used to build the application in multi-stage build
+FROM rust:1.100-slim-trixie AS build
 
-# 1. Create a new empty shell project
-RUN USER=root cargo new --bin balena-rust-hello-world
+# Defines our working directory in container
 WORKDIR /usr/src/balena-rust-hello-world
 
-# 2. Copy our manifests
-COPY ./Cargo.* .
-RUN mkdir ./src && echo 'fn main() { println!("Dummy!"); }' > ./src/main.rs
+# Copies the manifests first for better cache on later pushes
+COPY Cargo.toml Cargo.lock ./
 
-# 3. Build only the dependencies to cache them
-RUN cargo build --release && rm src/*.rs
+# Build only the dependencies against a placeholder main to cache them.
+# The placeholder references each dependency so cargo doesn't report them as unused.
+RUN mkdir src \
+    && printf 'use tokio as _;\nuse warp as _;\nfn main() {}\n' > src/main.rs \
+    && cargo build --release --locked \
+    && rm -rf src
 
-# 4. Now that the dependency is built, copy your source code
-COPY ./src ./src
-RUN touch -a -m ./src/main.rs
+# Copy the source code and build the release binary
+COPY src ./src
+RUN touch src/main.rs && cargo build --release --locked
 
-# 5. Build for release.
-RUN cargo build --release --target-dir .
-
-# 6. Chain builds for optimization
-FROM debian:bookworm-slim
+# Image that will be used to run the application
+FROM debian:trixie-slim
 
 WORKDIR /usr/src/balena-rust-hello-world
 
-# 7. Copy the binary
-COPY --from=builder /usr/src/balena-rust-hello-world/release/ ./release
-
-# 8. Copy the static files for the server
+COPY --from=build /usr/src/balena-rust-hello-world/target/release/balena-rust-hello-world ./
 COPY views/ ./views
 
-# 9. Run the server
-CMD [ "./release/balena-rust-hello-world" ]
+# Use an unprivileged user instead of root for security
+RUN useradd --system --no-create-home app
+USER app
+
+# Use exec form for better signal handling
+CMD ["./balena-rust-hello-world"]
