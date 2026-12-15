@@ -1,13 +1,16 @@
 [package]
 name = "balena-rust-hello-world"
-version = "1.0.7"
+version = "1.0.8"
 edition = "2024"
 
-[dependencies]
-# Only the HTTP server is needed; default features pull in websocket and
-# multipart support (and several unmaintained transitive crates).
-warp = { version = "0.4", default-features = false, features = ["server"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+[dependencies.warp]
+version = "0.4"
+default-features = false
+features = [ "server" ]
+
+[dependencies.tokio]
+version = "1"
+features = [ "rt-multi-thread", "macros" ]
 
 [profile.release]
 strip = true

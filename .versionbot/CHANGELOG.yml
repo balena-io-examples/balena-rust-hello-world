@@ -1,4 +1,71 @@
 - commits:
+    - subject: Harden the container image
+      hash: 16a78402f753d78f6bc7ef33e34466290396c056
+      body: |
+        - Bump builder to rust:1.100-slim-trixie and runtime to
+          debian:trixie-slim
+        - Copy Cargo.lock into the build and use --locked for reproducible
+          builds
+        - Run as an unprivileged user instead of root, as in the Node.js
+          hello-world example
+        - Reference dependencies in the placeholder main used for dependency
+          caching so cargo doesn't report them as unused
+        - Remove the unused cargo-new step, drop the numbered comments and
+          exclude non-build files from the build context
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+    - subject: Update to warp 0.4 and refresh dependencies
+      hash: 19d883a485ead86544785514d529b9deb2fde533
+      body: |
+        - Bump warp 0.3 -> 0.4 (hyper 1.x, h2 0.4) with only the "server"
+          feature, dropping websocket/multipart and their unmaintained deps
+        - Trim tokio features to what is used; move to edition 2024
+        - Regenerate Cargo.lock and stop ignoring it, clearing all OSV/RustSec
+          advisories against the previous lockfile (h2, tokio, tungstenite,
+          idna, bytes, url, ...)
+        - Enable LTO and symbol stripping for smaller release binaries
+
+        The server source is unchanged; it builds as-is against warp 0.4.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+    - subject: Rebrand the welcome page with the new balena logo and palette
+      hash: 441b9e2ad5c72496ae3f0862a6b38ac1c4cdff76
+      body: |
+        Replace the navbar logo with the new balena wordmark in warm white
+        ink on a plum black navbar, shown at 22px as the new SVG has no
+        built-in padding. Add an SVG favicon of the balena b that switches
+        to the light ink on dark browser themes, replacing the unreferenced
+        favicon.ico.
+
+        Restyle the page in the brand palette: plum black text on warm white,
+        a mushroom header band, 1px linework, plum black buttons, and an
+        orange underline on the heading. Recolour the confetti to match.
+
+        Drop Google Fonts for the system font stack, so the page loads
+        nothing third-party, and move the logo's inline style into main.css.
+
+        Stop the confetti canvas causing a horizontal scrollbar.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+  version: 1.0.8
+  title: ""
+  date: 2026-12-15T08:22:13.329Z
+- commits:
     - subject: Update rust docker tag to v1.86
       hash: bb31081d1d29c3277e47c47447ad08a2b2cdcdef
       body: >
